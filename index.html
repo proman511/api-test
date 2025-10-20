@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Favoris + Activités + Vidéos</title>
+  <!-- Feuille de style externe contenant tout le design -->
+  <link rel="stylesheet" href="styleIndex.css">
+</head>
+<body>
+
+  <!-- ============================
+       BARRE DE FAVORIS (TOP MENU)
+       - Masquée par défaut, affichée en cliquant sur "⭐ Favoris"
+       - Permet de gérer des onglets glissables (drag & drop)
+       - + Modal d'ajout/modification
+  ============================ -->
+  <div id="topMenu" class="top-menu" aria-hidden="true">
+    <div class="tab" draggable="true" data-link="https://www.youtube.com">Youtube</div>
+    <div class="tab" draggable="true" data-link="https://openai.com">OpenAI</div>
+    <div class="tab" draggable="true" data-link="file:///C:/Users">Nouveau dossier</div>
+    <div class="tab add-tab" id="tabAdd">+ Ajouter</div>
+  </div>
+
+  <!-- ============================
+       MENU CONTEXTUEL (clic droit sur un onglet)
+       - Modifier / Supprimer / Nouvel onglet / Tri alphabétique / Sauvegarde ordre
+  ============================ -->
+  <div id="contextMenu" role="menu" aria-hidden="true">
+  <button id="ctxEdit" role="menuitem">✏️ Modifier</button>
+  <button id="ctxDelete" role="menuitem">🗑 Supprimer</button>
+  <button id="ctxNew" role="menuitem">➕ Nouvel onglet</button>
+  <div class="sep">
+    <button id="ctxAlphabet" role="menuitem">🔤 Ordre alphabétique onglets</button>
+    <button id="ctxImport" role="menuitem">📥 Importer favoris</button>
+    <button id="ctxExport" role="menuitem">📤 Exporter favoris</button>
+  </div>
+</div>
+
+<!-- Input caché pour l'import -->
+<input type="file" id="favoritesFileInput" accept="application/json" style="display:none;">
+
+  <!-- ============================
+       MODAL D'AJOUT/MODIFICATION ONGLET
+  ============================ -->
+  <div id="modalOverlay" aria-hidden="true">
+    <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Modifier l'onglet</h3>
+      <label for="modalName">Nom :</label>
+      <input id="modalName" type="text" autocomplete="off">
+      <label for="modalLink">Lien (URL) :</label>
+      <input id="modalLink" type="text" autocomplete="off">
+      <div class="buttons">
+        <button id="cancelBtn" type="button">Annuler</button>
+        <button id="saveBtn" type="button">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       CONTENU PRINCIPAL
+       - 2 colonnes : gauche = formulaire activités + vidéos
+                       droite = moteur de recherche
+  ============================ -->
+  <div id="mainContent" class="main-content">
+
+    <!-- ============================
+         COLONNE GAUCHE
+         - Formulaire d'activités
+         - Section "Vidéos" juste en dessous 👇
+    ============================ -->
+    <div class="left-panel" id="leftPanel">
+
+      <!-- FORMULAIRE D'ACTIVITÉS -->
+      <h1>Formulaire d'activités</h1>
+      <form id="activityForm">
+        <label for="category">Catégorie :</label>
+        <select id="category">
+          <option value="sport">Sport</option>
+          <option value="cuisine">Cuisine</option>
+          <option value="bricolage">Bricolage</option>
+          <option value="anniversaires">Anniversaires</option>
+        </select>
+
+        <label for="activity">Activité :</label>
+        <input type="text" id="activity" required>
+
+        <label for="date">Date :</label>
+        <input type="date" id="date" required>
+
+        <label for="comments">Commentaires :</label>
+        <textarea id="comments" rows="4"></textarea>
+
+        <button type="submit">💾 Enregistrer</button>
+        <button type="button" onclick="resetForm()">🧹 Effacer</button>
+      </form>
+
+      <!-- ============================
+           SECTION VIDÉOS
+           - Placée sous le formulaire
+           - Contient des onglets de catégories + formulaire d'ajout vidéo
+           - Chaque vidéo a Titre / Lien / Magnet / Synoptique / Cover
+           - Reliée au moteur de recherche
+      ============================ -->
+      <div id="videosSection" style="margin-top: 24px;">
+        <h2>📺 Vidéos</h2>
+
+        <!-- Onglets catégories -->
+        <div id="videoTabs" class="video-tabs">
+          <button data-cat="films" class="active">Films</button>
+          <button data-cat="series">Séries</button>
+          <button data-cat="docs">Documentaires</button>
+          <button data-cat="dessins">Dessins animés</button>
+        </div>
+
+        <!-- Formulaire d'ajout de vidéo -->
+        <form id="videoForm" style="margin-top: 12px; display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <label for="videoTitle" style="font-weight:600; display:block; margin-bottom:2px;">Titre :</label>
+            <input type="text" id="videoTitle" required />
+          </div>
+
+          <div>
+            <label for="videoLink" style="font-weight:600; display:block; margin-bottom:2px;">Lien :</label>
+            <input type="text" id="videoLink" />
+          </div>
+
+          <div>
+            <label for="videoMagnet" style="font-weight:600; display:block; margin-bottom:2px;">Magnet :</label>
+            <input type="text" id="videoMagnet" />
+          </div>
+
+          <div>
+            <label for="videoSynopsis" style="font-weight:600; display:block; margin-bottom:2px;">Synoptique :</label>
+            <textarea id="videoSynopsis" rows="3"></textarea>
+          </div>
+
+          <div>
+            <label for="videoCover" style="font-weight:600; display:block; margin-bottom:2px;">Cover (URL) :</label>
+            <input type="text" id="videoCover" />
+          </div>
+
+          <button type="submit">➕ Ajouter</button>
+        </form>
+         
+      </div>
+
+    </div><!-- /left-panel -->
+
+    <!-- Poignée de redimensionnement centrale -->
+    <div class="resizer" id="resizer" title="Glisser pour redimensionner"></div>
+
+    <!-- ============================
+         COLONNE DROITE
+         - Bouton Favoris
+         - Moteur de recherche global (pages + vidéos)
+    ============================ -->
+    <div class="right-panel" id="rightPanel">
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:12px;">
+        <button id="favoritesToggle" title="Afficher / Masquer la barre Favoris">⭐ Favoris</button>
+      </div>
+
+      <h2>🔍 Rechercher une page</h2>
+      <input type="text" id="searchInput" placeholder="Tapez un mot..." oninput="filterPages()">
+
+      <ul id="pagesList" style="padding-left:0; list-style:none; margin-top:12px;">
+        <li><a href="#">🏠 Accueil</a></li>
+        <li><a href="memo.html">📋 Mémo</a></li>
+        <li><a href="videos.html">🎬 Vidéos</a></li>
+        <li><a href="#">📝 Page 1</a></li>
+        <li><a href="#">📝 Page 2</a></li>
+      </ul>
+
+      <p id="noResults" style="display:none; font-style:italic; color:#6b7280;">Aucun résultat.</p>
+    </div><!-- /right-panel -->
+
+  </div><!-- /mainContent -->
+
+  <!-- ============================
+       FOOTER STYLE WINDOWS 11
+       - Boutons + Horloge
+  ============================ -->
+  <footer class="win-footer" role="contentinfo" aria-label="Barre des tâches">
+    <div class="win-left">
+      <button id="winBtn" class="win-btn" title="Menu Windows (visuel)">▦</button>
+    </div>
+
+    <div class="win-center" role="navigation" aria-label="Applications épinglées">
+      <a class="win-icon" id="iconEdge" href="microsoft-edge:https://www.bing.com" title="Ouvrir Edge">
+        <span class="glyph">e</span>
+      </a>
+      <a class="win-icon" id="iconExplorer" href="file:///C:/Users/user/Desktop/" title="Ouvrir le Bureau">
+        <span class="glyph">📁</span>
+      </a>
+      <a class="win-icon" id="iconRecycle" href="shell:RecycleBinFolder" title="Ouvrir la Corbeille">
+        <span class="glyph">🗑️</span>
+      </a>
+      <a class="win-icon" id="iconSettings" href="ms-settings:" title="Ouvrir les Paramètres">
+        <span class="glyph">⚙️</span>
+      </a>
+    </div>
+
+    <div class="win-right">
+      <div class="win-datetime" aria-live="polite">
+        <span id="winTime" class="win-time">00:00:00</span>
+        <span id="winDate" class="win-date">Jour, 1 janvier 1970</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script principal -->
+  <script src="scriptIndex.js"></script>
+  <script src="scriptServeur.js"></script>
+
+</body>
+</html>

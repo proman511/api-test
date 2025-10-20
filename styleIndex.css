@@ -1,0 +1,268 @@
+/* ======================================================
+   RESET & BASE
+   ====================================================== */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f3f4f6;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #111827;
+}
+
+:root {
+  --menu-height: 50px;    /* doit correspondre à MENU_HEIGHT en JS */
+  --footer-height: 56px;  /* doit correspondre à FOOTER_HEIGHT en JS */
+  --accent: #0078d7;
+}
+
+/* ======================================================
+   TOP MENU (barre Favoris)
+   ====================================================== */
+.top-menu {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--menu-height);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: rgba(51,51,51,0.95);
+  color: #fff;
+  z-index: 2000;
+  transform: translateY(-100%);
+  transition: transform 300ms ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  backdrop-filter: blur(4px);
+}
+.top-menu.open { transform: translateY(0); }
+
+.top-menu .tab {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #444;
+  cursor: grab;
+  user-select: none;
+  white-space: nowrap;
+  color: #fff;
+}
+.top-menu .tab.dragging { opacity: 0.5; background: #666; }
+.top-menu .tab.add-tab { margin-left: auto; background: var(--accent); cursor: pointer; }
+
+/* ======================================================
+   LAYOUT PRINCIPAL (left / resizer / right)
+   ====================================================== */
+.main-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  transition: margin-top 300ms ease, margin-bottom 200ms ease;
+  align-items: stretch;
+  padding-top: 12px;
+}
+
+.left-panel {
+  flex: 0 0 400px;
+  padding: 20px;
+  background: #fff;
+  min-width: 200px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.resizer {
+  width: 5px;
+  background: #e5e7eb;
+  cursor: col-resize;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.right-panel {
+  flex: 1;
+  min-width: 180px;
+  max-width: 600px;
+  background: #fff;
+  padding: 20px;
+  overflow-y: auto;
+  box-shadow: -2px 0 5px rgba(0,0,0,0.03);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ======================================================
+   FORMULAIRE
+   ====================================================== */
+#activityForm { display:flex; flex-direction:column; gap:10px; }
+#activityForm label { font-weight:600; margin-bottom:2px; }
+#activityForm select, #activityForm input, #activityForm textarea {
+  width:100%; padding:8px; font-size:14px; border-radius:6px; border:1px solid #d1d5db;
+}
+#activityForm button { padding:8px 10px; border-radius:6px; border:none; cursor:pointer; }
+#activityForm button[type="submit"] { background:var(--accent); color:#fff; }
+#activityForm button[type="button"] { background:#e5e7eb; color:#000; }
+
+/* ======================================================
+   Menu contextuel
+   ====================================================== */
+#contextMenu {
+  position: fixed;
+  display: none;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(2,6,23,0.12);
+  min-width: 220px;
+  z-index: 4000;
+  overflow: hidden;
+  font-size: 14px;
+}
+#contextMenu button { background:none; border:none; padding:10px 14px; text-align:left; cursor:pointer; width:100%; display:flex; gap:8px; align-items:center; }
+#contextMenu button:hover { background:#f3f4f6; }
+#contextMenu .sep { border-top: 1px solid #f3f4f6; padding-top:8px; margin-top:6px; }
+
+/* ======================================================
+   Modal (Nom + Lien)
+   ====================================================== */
+#modalOverlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); z-index:5000; opacity:0; pointer-events:none; transition:opacity 180ms ease; }
+#modalOverlay.active { opacity:1; pointer-events:all; }
+#modal { width:380px; max-width:94%; background:#fff; border-radius:12px; padding:16px; box-shadow:0 12px 30px rgba(2,6,23,0.18); }
+#modal label { display:block; margin-top:10px; font-size:13px; }
+#modal input { width:100%; padding:8px; margin-top:6px; border-radius:8px; border:1px solid #e5e7eb; }
+#modal .buttons { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }
+#cancelBtn { background:#f3f4f6; padding:8px 12px; border-radius:8px; }
+#saveBtn { background:var(--accent); color:#fff; padding:8px 12px; border-radius:8px; }
+
+/* ======================================================
+   FOOTER style "Windows 11"
+   ====================================================== */
+.win-footer {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: var(--footer-height);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:6px 12px; gap:12px;
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(8px) saturate(120%);
+  z-index: 2500;
+  box-shadow: 0 -6px 24px rgba(2,6,23,0.06);
+  border-top: 1px solid rgba(0,0,0,0.06);
+}
+.win-left, .win-center, .win-right { display:flex; align-items:center; gap:12px; }
+.win-btn, .win-icon { display:flex; align-items:center; justify-content:center; border-radius:10px; cursor:pointer; padding:6px; width:40px; height:36px; background:transparent; border:none; }
+.win-icon:hover, .win-btn:hover { background: rgba(0,0,0,0.04); transform: translateY(-2px); }
+.win-datetime { text-align:right; line-height:1; }
+.win-time { font-weight:600; display:block; }
+.win-date { font-size:12px; color:#374151; display:block; }
+
+@media (max-width:720px) {
+  .win-icon { width:36px; height:32px; }
+  .win-right { min-width:120px; font-size:12px; }
+}
+
+
+
+/* ============================
+   SECTION VIDÉOS
+   - Gère l'affichage des onglets "Films", "Séries", etc.
+   - Positionnée sous le formulaire d'activités (colonne de gauche)
+   ============================ */
+.video-tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.video-tabs button {
+  flex: 1;
+  background: #e5e7eb;
+  border: none;
+  padding: 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.video-tabs button.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ============================
+   FORMULAIRE VIDÉOS
+   - Aligne verticalement les champs "Titre", "Lien", "Magnet",
+     "Synoptique" et "Cover"
+   - Reprend le style du formulaire d'activités pour cohérence
+   ============================ */
+#videoForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+#videoForm label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#videoForm input,
+#videoForm textarea {
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+#videoForm button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  width: 100%;
+}
+
+/* ============================
+   LISTE DES VIDÉOS
+   - Affichage des éléments ajoutés sous chaque sous-menu
+   ============================ */
+.video-list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.video-item {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.video-item h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.video-item p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #374151;
+  white-space: pre-wrap; /* pour les multi-lignes dans Synoptique */
+}
+
